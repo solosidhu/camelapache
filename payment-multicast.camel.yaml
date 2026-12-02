@@ -1,0 +1,13 @@
+- route:
+    id: payment-multicast-demo
+    from:
+      uri: "file:multicast-inbox?includeExt=json&noop=true"
+      steps:
+        - log:
+            message: "Distributing payment file: ${header.CamelFileName}"
+        - multicast:
+            steps:
+              - to:
+                  uri: "file:multicast-outbox/accounts"
+              - to:
+                  uri: "file:multicast-outbox/receipts"

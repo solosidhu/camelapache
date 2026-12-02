@@ -1,0 +1,29 @@
+- route:
+    id: payment-type-router
+    from:
+      uri: "file:routing-inbox?includeExt=json&noop=true"
+      steps:
+        - convertBodyTo:
+            type: "String"
+        - setHeader:
+            name: PaymentType
+            expression:
+              jsonpath:
+                expression: "$.paymentType"
+                suppressExceptions: true
+        - log:
+            message: "Routing ${header.CamelFileName}, type=${header.PaymentType}"
+        - choice:
+            when:
+              - simple: "${header.PaymentType} == 'TUITION'"
+                steps:
+                  - to:
+                      uri: "file:routing-outbox/tuition"
+              - simple: "${header.PaymentType} == 'HOSTEL'"
+                steps:
+                  - to:
+                      uri: "file:routing-outbox/hostel"
+            otherwise:
+              steps:
+                - to:
+                    uri: "file:routing-outbox/review"

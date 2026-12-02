@@ -1,0 +1,9 @@
+- route:
+    id: payment-file-demo
+    from:
+      uri: "file:inbox?includeExt=json&noop=true"
+      steps:
+        - log:
+            message: "Received payment file: ${header.CamelFileName}"
+        - to:
+            uri: "file:outbox"
